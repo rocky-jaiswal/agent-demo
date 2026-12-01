@@ -1,17 +1,19 @@
-import { conflict, err, ok, pipeAsync, type Result } from '../lib/result.js'
-import { parseWith } from '../lib/validation.js'
-import { logger } from '../logger.js'
-import { ReviewSchema, type Review, type Ticket, type TicketData } from '../schemas/ticket.js'
-import { reviewWait, ticketReviews } from '../telemetry/metrics.js'
-import { annotate } from '../telemetry/tracing.js'
+import { conflict, err, ok, pipeAsync, type Result } from '../lib/result.ts'
+import { parseWith } from '../lib/validation.ts'
+import { logger } from '../logger.ts'
+import { ReviewSchema, type Review, type Ticket, type TicketData } from '../schemas/ticket.ts'
+import { reviewWait, ticketReviews } from '../telemetry/metrics.ts'
+import { annotate } from '../telemetry/tracing.ts'
 
 export const validateReview = (input: unknown) =>
-  pipeAsync(input, parseWith(ReviewSchema), (review): Result<Review> => ok({ ...review, reviewedAt: new Date().toISOString() }))
+  pipeAsync(input, parseWith(ReviewSchema), (review): Result<Review> =>
+    ok({ ...review, reviewedAt: new Date().toISOString() }),
+  )
 
 export const ensureAwaitingApproval = (ticket: Ticket): Result<Ticket> =>
-  ticket.state === 'AWAITING_APPROVAL'
-    ? ok(ticket)
-    : err(conflict(`ticket ${ticket.id} is ${ticket.state}, not AWAITING_APPROVAL`))
+  ticket.state === 'AWAITING_APPROVAL' ?
+    ok(ticket)
+  : err(conflict(`ticket ${ticket.id} is ${ticket.state}, not AWAITING_APPROVAL`))
 
 // The core action of the review transition: just remember the human's decision
 export const recordReview =

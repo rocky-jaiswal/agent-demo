@@ -1,6 +1,6 @@
-import type { Db } from '../infra/db.js'
-import type { Workflow } from '../lib/state-machine.js'
-import type { Ticket, TicketData, TicketState, TicketSummary } from '../schemas/ticket.js'
+import type { Db } from '../infra/db.ts'
+import type { Workflow } from '../lib/state-machine.ts'
+import type { Ticket, TicketData, TicketState, TicketSummary } from '../schemas/ticket.ts'
 
 const COLUMNS = `id,
   state,
@@ -39,17 +39,20 @@ export const findByState = async (db: Db, state: TicketState): Promise<TicketSum
   ).rows
 
 export const saveWorkflow = async (db: Db, id: string, workflow: Workflow<TicketState, TicketData>): Promise<void> => {
-  await db.query(
-    `UPDATE tickets SET state = $2, data = $3, history = $4, updated_at = now() WHERE id = $1`,
-    [id, workflow.state, JSON.stringify(workflow.data), JSON.stringify(workflow.history)],
-  )
+  await db.query(`UPDATE tickets SET state = $2, data = $3, history = $4, updated_at = now() WHERE id = $1`, [
+    id,
+    workflow.state,
+    JSON.stringify(workflow.data),
+    JSON.stringify(workflow.history),
+  ])
 }
 
 export const recordEpisode = async (db: Db, id: string, traceId: string, traceparent: string): Promise<void> => {
-  await db.query(
-    `UPDATE tickets SET trace_ids = array_append(trace_ids, $2), last_traceparent = $3 WHERE id = $1`,
-    [id, traceId, traceparent],
-  )
+  await db.query(`UPDATE tickets SET trace_ids = array_append(trace_ids, $2), last_traceparent = $3 WHERE id = $1`, [
+    id,
+    traceId,
+    traceparent,
+  ])
 }
 
 export const countByState = async (db: Db): Promise<{ state: string; count: number }[]> =>

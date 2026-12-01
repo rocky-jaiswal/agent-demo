@@ -3,9 +3,9 @@ services:
   lgtm:
     image: grafana/otel-lgtm:latest # pin a version for anything beyond a demo
     ports:
-      - "3000:3000" # Grafana UI
-      - "4317:4317" # OTLP gRPC
-      - "4318:4318" # OTLP HTTP
+      - '3000:3000' # Grafana UI
+      - '4317:4317' # OTLP gRPC
+      - '4318:4318' # OTLP HTTP
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
@@ -16,7 +16,7 @@ services:
   postgres:
     image: postgres:17-alpine
     ports:
-      - "5432:5432"
+      - '5432:5432'
     environment:
       POSTGRES_USER: agent
       POSTGRES_PASSWORD: agent
@@ -27,4 +27,4 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - '6379:6379'

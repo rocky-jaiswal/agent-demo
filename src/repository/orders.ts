@@ -1,5 +1,5 @@
-import type { Db } from '../infra/db.js'
-import type { Order } from '../schemas/ticket.js'
+import type { Db } from '../infra/db.ts'
+import type { Order } from '../schemas/ticket.ts'
 
 const COLUMNS = `id,
   customer_email AS "customerEmail",

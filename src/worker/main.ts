@@ -1,15 +1,15 @@
-import { advanceTicket } from '../commands/triage.js'
-import { config } from '../config.js'
-import { createClaude } from '../infra/claude.js'
-import { createDb } from '../infra/db.js'
-import { createRedis } from '../infra/redis.js'
-import { safely } from '../lib/result.js'
-import { TICKET_STATES } from '../schemas/ticket.js'
-import { onStop } from '../lifecycle.js'
-import { logger } from '../logger.js'
-import { nextMessage, ticketCounts } from '../services/tickets.js'
-import { ticketsByState } from '../telemetry/metrics.js'
-import { untraced } from '../telemetry/tracing.js'
+import { advanceTicket } from '../commands/triage.ts'
+import { config } from '../config.ts'
+import { createClaude } from '../infra/claude.ts'
+import { createDb } from '../infra/db.ts'
+import { createRedis } from '../infra/redis.ts'
+import { safely } from '../lib/result.ts'
+import { TICKET_STATES } from '../schemas/ticket.ts'
+import { onStop } from '../lifecycle.ts'
+import { logger } from '../logger.ts'
+import { nextMessage, ticketCounts } from '../services/tickets.ts'
+import { ticketsByState } from '../telemetry/metrics.ts'
+import { untraced } from '../telemetry/tracing.ts'
 
 const db = createDb(config.databaseUrl)
 const redis = createRedis(config.redisUrl)
@@ -29,6 +29,7 @@ onStop(async () => {
 
 logger.info({ model: config.model, llm: config.useRealClaude ? 'claude' : 'fake' }, 'support-agent started')
 
+// oxlint-disable-next-line no-unmodified-loop-condition -- flipped by the onStop callback
 while (running) {
   const polled = await untraced(() => safely(() => nextMessage(redis, config.queueName)))
   if ('ok' in polled && polled.ok != null) await advance(polled.ok)

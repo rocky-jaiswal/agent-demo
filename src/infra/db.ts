@@ -1,5 +1,5 @@
 import pg from 'pg'
-import { err, isErr, safely, unexpected, type Result } from '../lib/result.js'
+import { err, isErr, safely, unexpected, type Result } from '../lib/result.ts'
 
 export type Db = pg.Pool
 export type Tx = pg.PoolClient

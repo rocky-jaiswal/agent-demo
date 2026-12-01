@@ -6,8 +6,9 @@
 // requests (drafting, with one lookup_order round trip), token usage, and the odd overload error.
 import { randomUUID } from 'node:crypto'
 import express, { type Request, type Response } from 'express'
-import { config } from '../config.js'
-import { sleep } from '../lifecycle.js'
+
+import { config } from '../config.ts'
+import { sleep } from '../lifecycle.ts'
 
 type Block = { type: string; text?: string; content?: unknown; name?: string }
 type Message = { role: 'user' | 'assistant'; content: string | Block[] }
@@ -34,8 +35,8 @@ const userText = (request: MessagesRequest): string =>
 const toolResultOf = (request: MessagesRequest): string | undefined => {
   const block = request.messages.flatMap(blocksOf).find((candidate) => candidate.type === 'tool_result')
   if (!block) return undefined
-  return typeof block.content === 'string'
-    ? block.content
+  return typeof block.content === 'string' ?
+      block.content
     : (block.content as Block[] | undefined)?.map((part) => part.text ?? '').join('')
 }
 
@@ -57,7 +58,7 @@ const classify = (text: string) => {
     urgency: /urgent|asap|immediately/.test(email) ? 'high' : 'normal',
     confidence,
     orderId: email.match(UUID)?.[0] ?? null,
-    summary: `Customer email about ${String(category).replace('_', ' ')}.`,
+    summary: `Customer email about ${category.replace('_', ' ')}.`,
   }
 }
 
@@ -68,8 +69,10 @@ const replyFor = (text: string, toolResult: string | undefined): string => {
   const body =
     !order ? 'Could you send us your order id? Then we can look into this right away.'
     : order.error ? `We could not find an order with that id - could you double check it for us?`
-    : wantsRefund && order.status !== 'refunded' ? `We're sorry the order didn't work out. Your refund of ${(Number(order.totalCents) / 100).toFixed(2)} EUR will be issued as soon as a colleague has approved it.`
-    : order.status === 'shipped' ? `Good news - your order is on its way! You can follow it with tracking code ${order.trackingCode}.`
+    : wantsRefund && order.status !== 'refunded' ?
+      `We're sorry the order didn't work out. Your refund of ${(Number(order.totalCents) / 100).toFixed(2)} EUR will be issued as soon as a colleague has approved it.`
+    : order.status === 'shipped' ?
+      `Good news - your order is on its way! You can follow it with tracking code ${order.trackingCode}.`
     : order.status === 'processing' ? 'Your order is being prepared and will ship within the next two working days.'
     : `Our records show your order as ${order.status}.`
   return `Hi,\n\n${revised}${body}\n\nWarm regards,\nThe Bean There Support Team`
@@ -109,7 +112,12 @@ const respondTo = (request: MessagesRequest) => {
       request,
       [
         { type: 'text', text: 'Let me look up that order.' },
-        { type: 'tool_use', id: `toolu_fake_${randomUUID().slice(0, 8)}`, name: 'lookup_order', input: { orderId } },
+        {
+          type: 'tool_use',
+          id: `toolu_fake_${randomUUID().slice(0, 8)}`,
+          name: 'lookup_order',
+          input: { orderId },
+        },
       ],
       'tool_use',
     )
@@ -120,9 +128,12 @@ const respondTo = (request: MessagesRequest) => {
 const handle = async (req: Request, res: Response) => {
   const request = req.body as MessagesRequest
   await sleep(request.output_config?.format ? 300 + Math.random() * 600 : 600 + Math.random() * 1400)
-  Math.random() < FAILURE_RATE
-    ? res.status(529).json({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded (fake)' } })
-    : res.json(respondTo(request))
+  Math.random() < FAILURE_RATE ?
+    res.status(529).json({
+      type: 'error',
+      error: { type: 'overloaded_error', message: 'Overloaded (fake)' },
+    })
+  : res.json(respondTo(request))
 }
 
 express()

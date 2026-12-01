@@ -31,13 +31,13 @@ npm run review    # play the human: approve ~75% of waiting drafts, reject the r
 
 ## Code layout
 
-| Layer        | Folder                        | Rule                                                            |
-| ------------ | ----------------------------- | --------------------------------------------------------------- |
-| Foundational | `repository/`, `infra/`       | Raw SQL / Redis / LLM calls, no business logic                  |
-| Service      | `services/`                   | One thing per function, returns a `Result`; prompts and routing |
-| Command      | `commands/`                   | The workflow as a list of `transitionState(...)`, or `pipeAsync` |
-| Controller   | `api/controllers/`            | Maps `AppError.kind` to an HTTP status                          |
-| State machine| `lib/state-machine.ts`        | `transitionState`, `match`, `runWorkflow` - tracing built in    |
+| Layer         | Folder                  | Rule                                                             |
+| ------------- | ----------------------- | ---------------------------------------------------------------- |
+| Foundational  | `repository/`, `infra/` | Raw SQL / Redis / LLM calls, no business logic                   |
+| Service       | `services/`             | One thing per function, returns a `Result`; prompts and routing  |
+| Command       | `commands/`             | The workflow as a list of `transitionState(...)`, or `pipeAsync` |
+| Controller    | `api/controllers/`      | Maps `AppError.kind` to an HTTP status                           |
+| State machine | `lib/state-machine.ts`  | `transitionState`, `match`, `runWorkflow` - tracing built in     |
 
 ## Known simplifications
 

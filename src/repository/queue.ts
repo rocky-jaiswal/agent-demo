@@ -1,4 +1,4 @@
-import type { Redis } from '../infra/redis.js'
+import type { Redis } from '../infra/redis.ts'
 
 // A simple Redis list queue: LPUSH to produce, BRPOP to consume.
 // BRPOP removes the message before it is processed - fine for a demo, use a Redis Stream with

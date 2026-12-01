@@ -8,9 +8,9 @@ import type { BetaMessage, BetaMessageParam } from '@anthropic-ai/sdk/resources/
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import type { BetaRunnableTool } from '@anthropic-ai/sdk/lib/tools/BetaRunnableTool'
 import type { z } from 'zod'
-import { prices } from '../config.js'
-import type { Claude } from '../infra/claude.js'
-import { estimatedCost, operationDuration, tokenUsage } from '../telemetry/metrics.js'
+import { prices } from '../config.ts'
+import type { Claude } from '../infra/claude.ts'
+import { estimatedCost, operationDuration, tokenUsage } from '../telemetry/metrics.ts'
 
 // On a refusal, the API retries the request on a fallback model it picks by refusal category
 const fallback = () => ({ betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const })
@@ -24,7 +24,11 @@ export type Prompt = {
 }
 
 const recordUsage = (operation: string, model: string, messages: readonly BetaMessage[], seconds: number) => {
-  const attributes = { 'gen_ai.operation.name': operation, 'gen_ai.request.model': model, 'gen_ai.provider.name': 'anthropic' }
+  const attributes = {
+    'gen_ai.operation.name': operation,
+    'gen_ai.request.model': model,
+    'gen_ai.provider.name': 'anthropic',
+  }
   const input = messages.reduce((sum, message) => sum + message.usage.input_tokens, 0)
   const output = messages.reduce((sum, message) => sum + message.usage.output_tokens, 0)
   const price = prices[model] ?? { input: 0, output: 0 }
@@ -64,7 +68,7 @@ export const parse = async <T>(claude: Claude, prompt: Prompt, schema: z.ZodType
 export const runWithTools = async (
   claude: Claude,
   prompt: Prompt,
-  tools: BetaRunnableTool<any>[],
+  tools: BetaRunnableTool[],
   conversationId: string,
 ): Promise<BetaMessage | undefined> => {
   const { value: messages, seconds } = await timed(async () => {

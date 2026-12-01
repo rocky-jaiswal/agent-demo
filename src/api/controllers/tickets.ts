@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express'
-import { receiveEmail, type QueueDeps } from '../../commands/intake.js'
-import { reviewTicket } from '../../commands/review.js'
-import { getTicket, ticketsInState } from '../../commands/tickets.js'
-import { respond } from './respond.js'
+import { receiveEmail, type QueueDeps } from '../../commands/intake.ts'
+import { reviewTicket } from '../../commands/review.ts'
+import { getTicket, ticketsInState } from '../../commands/tickets.ts'
+import { respond } from './respond.ts'
 
 export const postEmail = (deps: QueueDeps) => async (req: Request, res: Response) =>
   respond(res, 202)(await receiveEmail(deps)(req.body))

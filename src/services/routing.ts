@@ -1,6 +1,6 @@
 // Pure decisions: where does the workflow go next? No I/O - trivially unit testable.
-import { config } from '../config.js'
-import type { TicketData, TicketState } from '../schemas/ticket.js'
+import { config } from '../config.ts'
+import type { TicketData, TicketState } from '../schemas/ticket.ts'
 
 export const routeByClassification = (data: TicketData): TicketState => {
   const classification = data.classification

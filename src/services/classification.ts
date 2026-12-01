@@ -1,7 +1,7 @@
-import type { Claude } from '../infra/claude.js'
-import { err, ok, pipeAsync, safely, unexpected, type Result } from '../lib/result.js'
-import * as llm from '../repository/llm.js'
-import { ClassificationSchema, type Classification, type Email, type TicketData } from '../schemas/ticket.js'
+import type { Claude } from '../infra/claude.ts'
+import { err, ok, pipeAsync, safely, unexpected, type Result } from '../lib/result.ts'
+import * as llm from '../repository/llm.ts'
+import { ClassificationSchema, type Classification, type Email, type TicketData } from '../schemas/ticket.ts'
 
 const SYSTEM = `You triage emails sent to the support inbox of "Bean There", an online coffee shop.
 
@@ -32,9 +32,9 @@ const promptFor = (model: string, email: Email): llm.Prompt => ({
 type ParsedResponse = { readonly stop_reason: string | null; readonly parsed_output: Classification | null }
 
 const toClassification = (response: ParsedResponse): Result<Classification> =>
-  response.stop_reason === 'refusal' || response.parsed_output == null
-    ? err(unexpected(new Error(`no classification (stop_reason: ${response.stop_reason})`)))
-    : ok(response.parsed_output)
+  response.stop_reason === 'refusal' || response.parsed_output == null ?
+    err(unexpected(new Error(`no classification (stop_reason: ${response.stop_reason})`)))
+  : ok(response.parsed_output)
 
 export const classifyEmail = (claude: Claude, model: string) => (data: TicketData) =>
   pipeAsync(

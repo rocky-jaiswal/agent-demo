@@ -1,12 +1,12 @@
-import type { Db } from '../infra/db.js'
-import { pipeAsync, safely, tap } from '../lib/result.js'
-import { runWorkflow, transitionState } from '../lib/state-machine.js'
-import type { Review, Ticket, TicketData, TicketState } from '../schemas/ticket.js'
-import { ensureAwaitingApproval, recordReview, recordReviewOutcome, validateReview } from '../services/review.js'
-import { routeReview } from '../services/routing.js'
-import { enqueueTicket, loadTicket, persistWorkflow, startEpisode, validateTicketId } from '../services/tickets.js'
-import { traced } from '../telemetry/tracing.js'
-import { publishOptions, type QueueDeps } from './intake.js'
+import type { Db } from '../infra/db.ts'
+import { pipeAsync, safely, tap } from '../lib/result.ts'
+import { runWorkflow, transitionState } from '../lib/state-machine.ts'
+import type { Review, Ticket, TicketData, TicketState } from '../schemas/ticket.ts'
+import { ensureAwaitingApproval, recordReview, recordReviewOutcome, validateReview } from '../services/review.ts'
+import { routeReview } from '../services/routing.ts'
+import { enqueueTicket, loadTicket, persistWorkflow, startEpisode, validateTicketId } from '../services/tickets.ts'
+import { traced } from '../telemetry/tracing.ts'
+import { publishOptions, type QueueDeps } from './intake.ts'
 
 // The human decision is a transition like any other - same machinery, same tracing
 const reviewTransition = (review: Review) =>
@@ -38,8 +38,4 @@ const decide = (deps: QueueDeps, review: Review) => (ticketId: unknown) =>
 
 // Episode 2+ starts here: a human approves or rejects the drafted reply - minutes or days later
 export const reviewTicket = (deps: QueueDeps) => (ticketId: unknown, input: unknown) =>
-  pipeAsync(
-    input,
-    traced('review.validate', validateReview),
-    (review) => decide(deps, review)(ticketId),
-  )
+  pipeAsync(input, traced('review.validate', validateReview), (review) => decide(deps, review)(ticketId))

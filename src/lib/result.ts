@@ -87,6 +87,7 @@ export function pipeAsync<A, B, C, D, E, F, G, H>(
   s6: Step<F, G>,
   s7: Step<G, H>,
 ): Promise<Result<H>>
+// oxlint-disable-next-line typescript/no-explicit-any -- implementation signature; the overloads above carry the types
 export function pipeAsync(input: unknown, ...steps: Step<any, any>[]): Promise<Result<unknown>> {
   return steps.reduce<Promise<Result<unknown>>>(
     async (previous, step) => andThen(await previous, step),

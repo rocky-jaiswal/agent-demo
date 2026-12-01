@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { err, ok, validation, type Result } from './result.js'
+import { err, ok, validation, type Result } from './result.ts'
 
 const describe = (error: z.ZodError): string =>
   error.issues.map((issue) => `${issue.path.map(String).join('.') || 'input'}: ${issue.message}`).join('; ')

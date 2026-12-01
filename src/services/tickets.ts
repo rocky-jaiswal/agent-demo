@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import type { Db } from '../infra/db.js'
-import type { Redis } from '../infra/redis.js'
-import { found, pipeAsync, safely } from '../lib/result.js'
-import type { Workflow } from '../lib/state-machine.js'
-import { parseWith } from '../lib/validation.js'
-import { logger } from '../logger.js'
-import * as queueRepo from '../repository/queue.js'
-import * as ticketsRepo from '../repository/tickets.js'
+import type { Db } from '../infra/db.ts'
+import type { Redis } from '../infra/redis.ts'
+import { found, pipeAsync, safely } from '../lib/result.ts'
+import type { Workflow } from '../lib/state-machine.ts'
+import { parseWith } from '../lib/validation.ts'
+import { logger } from '../logger.ts'
+import * as queueRepo from '../repository/queue.ts'
+import * as ticketsRepo from '../repository/tickets.ts'
 import {
   EmailSchema,
   TicketIdSchema,
@@ -16,9 +16,9 @@ import {
   type Ticket,
   type TicketData,
   type TicketState,
-} from '../schemas/ticket.js'
-import { currentTraceHeaders } from '../telemetry/propagation.js'
-import { annotate, currentTraceId, linkTo } from '../telemetry/tracing.js'
+} from '../schemas/ticket.ts'
+import { currentTraceHeaders } from '../telemetry/propagation.ts'
+import { annotate, currentTraceId, linkTo } from '../telemetry/tracing.ts'
 
 export const validateEmail = parseWith(EmailSchema)
 export const validateTicketId = parseWith(TicketIdSchema)
@@ -48,7 +48,9 @@ const newTicket = (email: Email): Omit<Ticket, 'createdAt'> => {
 // Link this episode's trace to the previous one, and remember it for the next one
 export const startEpisode = (db: Db) => (ticket: Ticket) => {
   annotate({ 'ticket.id': ticket.id })
-  linkTo(ticket.lastTraceparent ? { traceparent: ticket.lastTraceparent } : null, { 'link.reason': 'previous episode' })
+  linkTo(ticket.lastTraceparent ? { traceparent: ticket.lastTraceparent } : null, {
+    'link.reason': 'previous episode',
+  })
   const { traceId, traceparent } = currentEpisode()
   return safely(async () => {
     if (traceId && traceparent) await ticketsRepo.recordEpisode(db, ticket.id, traceId, traceparent)
@@ -61,11 +63,7 @@ export const startEpisode = (db: Db) => (ticket: Ticket) => {
 export const createTicket = (db: Db) => (email: Email) => safely(() => ticketsRepo.insert(db, newTicket(email)))
 
 export const loadTicket = (db: Db) => (id: string) =>
-  pipeAsync(
-    id,
-    (ticketId) => safely(() => ticketsRepo.findById(db, ticketId)),
-    found<Ticket>(`ticket ${id} not found`),
-  )
+  pipeAsync(id, (ticketId) => safely(() => ticketsRepo.findById(db, ticketId)), found<Ticket>(`ticket ${id} not found`))
 
 export const listTickets = (db: Db) => (state: TicketState) => safely(() => ticketsRepo.findByState(db, state))
 

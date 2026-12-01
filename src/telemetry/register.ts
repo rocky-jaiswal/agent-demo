@@ -12,4 +12,4 @@ register('@opentelemetry/instrumentation/hook.mjs', import.meta.url)
 // (http.server.duration in ms, http.method, http.status_code), which are still the default.
 process.env.OTEL_SEMCONV_STABILITY_OPT_IN ??= 'http'
 
-await import('./sdk.js')
+await import('./sdk.ts')

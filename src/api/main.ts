@@ -1,11 +1,11 @@
 import express, { type NextFunction, type Request, type Response } from 'express'
-import { config } from '../config.js'
-import { createDb } from '../infra/db.js'
-import { createRedis } from '../infra/redis.js'
-import { onStop } from '../lifecycle.js'
-import { logger } from '../logger.js'
-import { currentTraceId } from '../telemetry/tracing.js'
-import { listTickets, postEmail, postReview, showTicket } from './controllers/tickets.js'
+import { config } from '../config.ts'
+import { createDb } from '../infra/db.ts'
+import { createRedis } from '../infra/redis.ts'
+import { onStop } from '../lifecycle.ts'
+import { logger } from '../logger.ts'
+import { currentTraceId } from '../telemetry/tracing.ts'
+import { listTickets, postEmail, postReview, showTicket } from './controllers/tickets.ts'
 
 const deps = {
   db: createDb(config.databaseUrl),

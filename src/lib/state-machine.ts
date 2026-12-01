@@ -5,9 +5,9 @@
 //  - the context is persisted after every transition, so a workflow can stop (e.g. to wait
 //    for a human) and be resumed later, simply by running the same pipeline again
 import { SpanStatusCode } from '@opentelemetry/api'
-import { isErr, unexpected, type AppError, type Result } from './result.js'
-import { workflowTransitions } from '../telemetry/metrics.js'
-import { markFailed, tracer } from '../telemetry/tracing.js'
+import { isErr, unexpected, type AppError, type Result } from './result.ts'
+import { workflowTransitions } from '../telemetry/metrics.ts'
+import { markFailed, tracer } from '../telemetry/tracing.ts'
 
 export type HistoryEntry<S extends string> = {
   readonly transition: string
@@ -63,35 +63,35 @@ const moveTo = <S extends string, D>(
 })
 
 const next = <S extends string, D>(spec: TransitionSpec<S, D>, workflow: Workflow<S, D>, result: Result<D>) =>
-  isErr(result)
-    ? moveTo(workflow, spec.name, resolveTarget(spec.errorTo, result.error), workflow.data, result.error)
-    : moveTo(workflow, spec.name, resolveTarget(spec.successTo, result.ok), result.ok)
+  isErr(result) ?
+    moveTo(workflow, spec.name, resolveTarget(spec.errorTo, result.error), workflow.data, result.error)
+  : moveTo(workflow, spec.name, resolveTarget(spec.successTo, result.ok), result.ok)
 
 // Runs `coreAction` only when the workflow is in one of the `underCondition` states.
 // Otherwise the workflow passes through untouched - and no span is created.
 export const transitionState =
   <S extends string, D>(spec: TransitionSpec<S, D>): Transition<S, D> =>
   async (workflow) =>
-    !applies(spec.underCondition, workflow.state)
-      ? workflow
-      : tracer.startActiveSpan(
-          spec.name,
-          { attributes: { 'workflow.transition': spec.name, 'workflow.state.from': workflow.state } },
-          async (span) => {
-            const result = await runSafely(spec.coreAction, workflow.data)
-            const moved = next(spec, workflow, result)
-            span.setAttribute('workflow.state.to', moved.state)
-            isErr(result) ? markFailed(span, spec.name, result.error) : span.setStatus({ code: SpanStatusCode.OK })
-            workflowTransitions.add(1, {
-              transition: spec.name,
-              from: workflow.state,
-              to: moved.state,
-              outcome: isErr(result) ? result.error.kind : 'ok',
-            })
-            span.end()
-            return moved
-          },
-        )
+    !applies(spec.underCondition, workflow.state) ? workflow : (
+      tracer.startActiveSpan(
+        spec.name,
+        { attributes: { 'workflow.transition': spec.name, 'workflow.state.from': workflow.state } },
+        async (span) => {
+          const result = await runSafely(spec.coreAction, workflow.data)
+          const moved = next(spec, workflow, result)
+          span.setAttribute('workflow.state.to', moved.state)
+          isErr(result) ? markFailed(span, spec.name, result.error) : span.setStatus({ code: SpanStatusCode.OK })
+          workflowTransitions.add(1, {
+            transition: spec.name,
+            from: workflow.state,
+            to: moved.state,
+            outcome: isErr(result) ? result.error.kind : 'ok',
+          })
+          span.end()
+          return moved
+        },
+      )
+    )
 
 // Picks a core action based on the data - e.g. only refund requests issue a refund
 export const match =
@@ -106,7 +106,10 @@ export const match =
 // Runs all transitions in order and persists after every state change.
 // Running it again on a persisted workflow resumes where it stopped: finished steps don't match anymore.
 export const runWorkflow =
-  <S extends string, D>(transitions: readonly Transition<S, D>[], persist: (workflow: Workflow<S, D>) => Promise<unknown>) =>
+  <S extends string, D>(
+    transitions: readonly Transition<S, D>[],
+    persist: (workflow: Workflow<S, D>) => Promise<unknown>,
+  ) =>
   (start: Workflow<S, D>): Promise<Workflow<S, D>> =>
     transitions.reduce(async (previous, transition) => {
       const before = await previous

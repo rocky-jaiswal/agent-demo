@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Workflow } from '../lib/state-machine.js'
+import type { Workflow } from '../lib/state-machine.ts'
 
 // ---- States ----
 
@@ -47,9 +47,7 @@ export const TicketMessageSchema = z.object({
 // ---- LLM output (structured output schema) ----
 
 export const ClassificationSchema = z.object({
-  category: z
-    .enum(['order_status', 'refund', 'complaint', 'spam', 'other'])
-    .describe('What the customer wants'),
+  category: z.enum(['order_status', 'refund', 'complaint', 'spam', 'other']).describe('What the customer wants'),
   urgency: z.enum(['low', 'normal', 'high']),
   confidence: z.number().describe('How sure you are about the category, from 0 to 1'),
   orderId: z.string().nullable().describe('The order id (a UUID) if the email mentions one, otherwise null'),

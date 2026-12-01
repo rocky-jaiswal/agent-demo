@@ -1,8 +1,8 @@
-import type { Db } from '../infra/db.js'
-import { err, found, ok, pipeAsync, safely, validation, type Result } from '../lib/result.js'
-import * as ordersRepo from '../repository/orders.js'
-import * as sentEmailsRepo from '../repository/sent-emails.js'
-import type { Order, TicketData } from '../schemas/ticket.js'
+import type { Db } from '../infra/db.ts'
+import { err, found, ok, pipeAsync, safely, validation, type Result } from '../lib/result.ts'
+import * as ordersRepo from '../repository/orders.ts'
+import * as sentEmailsRepo from '../repository/sent-emails.ts'
+import type { Order, TicketData } from '../schemas/ticket.ts'
 
 const replyFor = (data: TicketData, body: string): sentEmailsRepo.OutgoingEmail => ({
   ticketId: data.ticketId,
@@ -12,9 +12,9 @@ const replyFor = (data: TicketData, body: string): sentEmailsRepo.OutgoingEmail 
 })
 
 export const sendReply = (db: Db) => (data: TicketData) =>
-  data.draft
-    ? safely(async () => ({ ...data, replyId: await sentEmailsRepo.insert(db, replyFor(data, data.draft!.text)) }))
-    : err(validation('there is no approved draft to send'))
+  data.draft ?
+    safely(async () => ({ ...data, replyId: await sentEmailsRepo.insert(db, replyFor(data, data.draft!.text)) }))
+  : err(validation('there is no approved draft to send'))
 
 // A refund request without an order id got a reply asking for it - there is nothing to refund (yet)
 export const resolutionFor = (data: TicketData): 'refund' | 'reply_only' =>

@@ -10,9 +10,9 @@ import {
   type Span,
 } from '@opentelemetry/api'
 import { suppressTracing } from '@opentelemetry/core'
-import { logger } from '../logger.js'
-import { err, isErr, unexpected, type AppError, type Result, type Step } from '../lib/result.js'
-import type { Carrier } from './propagation.js'
+import { logger } from '../logger.ts'
+import { err, isErr, unexpected, type AppError, type Result, type Step } from '../lib/result.ts'
+import type { Carrier } from './propagation.ts'
 
 export const tracer = trace.getTracer('agent-demo')
 
@@ -56,8 +56,7 @@ export const traced =
       },
     )
 
-export const untraced = <T>(work: () => Promise<T>): Promise<T> =>
-  context.with(suppressTracing(context.active()), work)
+export const untraced = <T>(work: () => Promise<T>): Promise<T> => context.with(suppressTracing(context.active()), work)
 
 export const annotate = (attributes: Attributes): void => {
   trace.getActiveSpan()?.setAttributes(attributes)

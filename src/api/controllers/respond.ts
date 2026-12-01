@@ -1,6 +1,6 @@
 import type { Response } from 'express'
-import { isErr, type AppError, type Result } from '../../lib/result.js'
-import { currentTraceId } from '../../telemetry/tracing.js'
+import { isErr, type AppError, type Result } from '../../lib/result.ts'
+import { currentTraceId } from '../../telemetry/tracing.ts'
 
 const statusOf = {
   validation: 400,
@@ -18,7 +18,7 @@ const bodyOf = (error: AppError) => ({
 export const respond =
   <T>(res: Response, successStatus: number) =>
   (result: Result<T>): void => {
-    isErr(result)
-      ? res.status(statusOf[result.error.kind]).json(bodyOf(result.error))
-      : res.status(successStatus).json(result.ok)
+    isErr(result) ?
+      res.status(statusOf[result.error.kind]).json(bodyOf(result.error))
+    : res.status(successStatus).json(result.ok)
   }

@@ -1,4 +1,4 @@
-import type { Db } from '../infra/db.js'
+import type { Db } from '../infra/db.ts'
 
 export type OutgoingEmail = {
   readonly ticketId: string
