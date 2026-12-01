@@ -1,0 +1,9 @@
+# Added next to otel-lgtm's own dashboard provider - Grafana loads every file in this folder.
+apiVersion: 1
+providers:
+  - name: agent-demo
+    folder: agent-demo
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /agent-demo/dashboards

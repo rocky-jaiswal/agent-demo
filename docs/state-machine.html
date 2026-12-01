@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --ink: #2e3440; --muted: #4c566a; --line: #5e81ac; --teal: #8fbcbb;
+    --bg: #ffffff; --panel: #eceff4; --error: #bf616a; --error-bg: #fbeff0;
+    --human: #d08770; --human-bg: #fdf3ec; --done: #a3be8c; --done-bg: #eef5e9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  #diagram { position: relative; width: 1760px; padding: 34px 40px 30px; background: var(--bg); }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+  .sub { margin: 0 0 26px; color: var(--muted); font-size: 14px; }
+  .grid { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 64px 120px 64px; row-gap: 70px; column-gap: 88px; }
+  .node {
+    position: relative; z-index: 2; align-self: center; justify-self: center;
+    min-width: 168px; padding: 12px 14px; border-radius: 12px; text-align: center;
+    font: 600 14px/1.2 ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace; letter-spacing: .3px;
+    background: var(--panel); border: 2px solid var(--line);
+  }
+  .node small { display: block; margin-top: 5px; font: 500 11.5px/1.25 "Inter", "Segoe UI", Arial, sans-serif; color: var(--muted); letter-spacing: 0; }
+  .start { background: #e5ecf6; }
+  .error { background: var(--error-bg); border-color: var(--error); color: #8f3d45; }
+  .side  { background: #f6f7f9; border-color: #81a1c1; border-style: dashed; }
+  .human { background: var(--human-bg); border-color: var(--human); border-width: 3px; padding: 16px 14px; }
+  .human small { color: #a0573c; font-weight: 600; }
+  .done  { background: var(--done-bg); border-color: var(--done); border-width: 3px; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 2.2; }
+  .edge.err { stroke: var(--error); stroke-dasharray: 5 4; stroke-width: 1.8; }
+  .edge.side { stroke: #81a1c1; stroke-width: 1.8; }
+  .edge.loop { stroke: var(--human); }
+  .label { font: 600 12.5px "Inter", "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .label.err { fill: var(--error); font-weight: 500; }
+  .label.small { font-weight: 500; fill: var(--muted); }
+  .label-bg { fill: var(--bg); }
+  .legend { display: flex; gap: 26px; margin-top: 30px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .chip { width: 22px; height: 14px; border-radius: 4px; border: 2px solid; display: inline-block; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <h1>The support ticket state machine</h1>
+  <p class="sub">Every arrow is a <code>transitionState(...)</code> - each one that runs becomes a span. The workflow parks in <b>AWAITING_APPROVAL</b> until a human decides.</p>
+
+  <div class="grid" id="grid">
+    <!-- row 1: errors, above the step that failed -->
+    <div class="node error" id="CLASSIFY_FAILED" style="grid-area: 1 / 1">CLASSIFY_FAILED</div>
+    <div class="node error" id="DRAFT_FAILED"    style="grid-area: 1 / 2">DRAFT_FAILED</div>
+    <div class="node error" id="SEND_FAILED"     style="grid-area: 1 / 4">SEND_FAILED</div>
+    <div class="node error" id="REFUND_FAILED"   style="grid-area: 1 / 5">REFUND_FAILED</div>
+
+    <!-- row 2: the happy path -->
+    <div class="node start" id="RECEIVED"          style="grid-area: 2 / 1">RECEIVED<small>email arrives</small></div>
+    <div class="node"       id="NEEDS_REPLY"       style="grid-area: 2 / 2">NEEDS_REPLY</div>
+    <div class="node human" id="AWAITING_APPROVAL" style="grid-area: 2 / 3">AWAITING_APPROVAL<small>⏸ waits for a human</small></div>
+    <div class="node"       id="APPROVED"          style="grid-area: 2 / 4">APPROVED</div>
+    <div class="node"       id="REPLY_SENT"        style="grid-area: 2 / 5">REPLY_SENT</div>
+    <div class="node done"  id="RESOLVED"          style="grid-area: 2 / 6">RESOLVED</div>
+
+    <!-- row 3: side branches -->
+    <div class="node side"  id="CLOSED_SPAM"        style="grid-area: 3 / 1">CLOSED_SPAM</div>
+    <div class="node side"  id="ESCALATED"          style="grid-area: 3 / 2">ESCALATED<small>a human takes over</small></div>
+    <div class="node human" id="REVISION_REQUESTED" style="grid-area: 3 / 3; padding: 12px 14px">REVISION_REQUESTED</div>
+
+    <svg id="edges">
+      <defs>
+        <marker id="a-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5e81ac"/></marker>
+        <marker id="a-err"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf616a"/></marker>
+        <marker id="a-side" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#81a1c1"/></marker>
+        <marker id="a-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d08770"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="chip" style="border-color:#5e81ac;background:#eceff4"></i>main path</span>
+    <span><i class="chip" style="border-color:#d08770;background:#fdf3ec"></i>human in the loop</span>
+    <span><i class="chip" style="border-color:#81a1c1;background:#f6f7f9;border-style:dashed"></i>side branch</span>
+    <span><i class="chip" style="border-color:#bf616a;background:#fbeff0"></i>error state (a transition returned an error)</span>
+    <span><i class="chip" style="border-color:#a3be8c;background:#eef5e9"></i>done</span>
+  </div>
+</div>
+
+<script>
+  // [from, to, label, kind, {dx, labelAt}] - kind: main | err | side | loop
+  const edges = [
+    ['RECEIVED', 'NEEDS_REPLY', 'classify', 'main', { above: true }],
+    ['NEEDS_REPLY', 'AWAITING_APPROVAL', 'draft_reply', 'main', { above: true }],
+    ['AWAITING_APPROVAL', 'APPROVED', 'review: ✓', 'main', { above: true }],
+    ['APPROVED', 'REPLY_SENT', 'send_reply', 'main', { above: true }],
+    ['REPLY_SENT', 'RESOLVED', 'resolve', 'main', { above: true }],
+
+    ['RECEIVED', 'CLASSIFY_FAILED', 'error', 'err'],
+    ['NEEDS_REPLY', 'DRAFT_FAILED', 'error', 'err'],
+    ['APPROVED', 'SEND_FAILED', 'error', 'err'],
+    ['REPLY_SENT', 'REFUND_FAILED', 'error', 'err'],
+
+    ['RECEIVED', 'CLOSED_SPAM', 'spam', 'side'],
+    ['RECEIVED', 'ESCALATED', 'unsure / complaint', 'side', { labelAt: 0.42 }],
+    ['AWAITING_APPROVAL', 'ESCALATED', '2nd rejection', 'side', { labelAt: 0.72 }],
+    ['AWAITING_APPROVAL', 'REVISION_REQUESTED', 'review: ✗', 'loop', { dx: -26 }],
+    ['REVISION_REQUESTED', 'AWAITING_APPROVAL', 'draft_reply', 'loop', { dx: 26 }],
+  ]
+
+  const svg = document.getElementById('edges')
+  const grid = document.getElementById('grid').getBoundingClientRect()
+  const box = (id) => {
+    const r = document.getElementById(id).getBoundingClientRect()
+    return { x: r.left - grid.left, y: r.top - grid.top, w: r.width, h: r.height, cx: r.left - grid.left + r.width / 2, cy: r.top - grid.top + r.height / 2 }
+  }
+  // where the line from the box centre towards (tx, ty) leaves the box
+  const exit = (b, tx, ty) => {
+    const dx = tx - b.cx, dy = ty - b.cy
+    const s = Math.min(Math.abs((b.w / 2 + 4) / (dx || 1e-9)), Math.abs((b.h / 2 + 4) / (dy || 1e-9)))
+    return [b.cx + dx * s, b.cy + dy * s]
+  }
+  const NS = 'http://www.w3.org/2000/svg'
+  const el = (name, attrs) => { const e = document.createElementNS(NS, name); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); svg.appendChild(e); return e }
+
+  edges.forEach(([from, to, label, kind, opt = {}]) => {
+    const a = box(from), b = box(to), dx = opt.dx ?? 0
+    const ac = { ...a, cx: a.cx + dx }, bc = { ...b, cx: b.cx + dx }
+    const [x1, y1] = exit(ac, bc.cx, bc.cy)
+    const [x2, y2] = exit(bc, ac.cx, ac.cy)
+    el('path', { d: `M${x1},${y1} L${x2},${y2}`, class: `edge ${kind}`, 'marker-end': `url(#a-${kind})` })
+    const t = opt.labelAt ?? 0.5
+    const lx = x1 + (x2 - x1) * t + (dx < 0 ? -8 : dx > 0 ? 8 : 0), ly = y1 + (y2 - y1) * t - (opt.above ? 16 : 0)
+    const anchor = dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle'
+    const text = el('text', { x: lx, y: ly + 4, 'text-anchor': anchor, class: `label ${kind === 'err' ? 'err' : kind === 'side' ? 'small' : ''}` })
+    text.textContent = label
+    const bb = text.getBBox()
+    const bg = el('rect', { x: bb.x - 5, y: bb.y - 2, width: bb.width + 10, height: bb.height + 4, rx: 4, class: 'label-bg' })
+    svg.insertBefore(bg, text)
+  })
+  document.body.dataset.ready = 'yes'
+</script>
+</body>
+</html>
